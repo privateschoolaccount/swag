@@ -1,0 +1,11 @@
+[Unit]
+Description=Headless Gamescope session for Sunshine streaming
+
+[Service]
+Environment=WLR_BACKENDS=headless
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+ExecStart=/usr/bin/gamescope -W 1920 -H 1080 -r 120 --backend headless -- /bin/bash -c 'if [ ! -f "$HOME/.config/store-login-done" ]; then steam & flatpak run com.heroicgameslauncher.hgl & touch "$HOME/.config/store-login-done"; fi; sleep infinity'
+Restart=always
+
+[Install]
+WantedBy=default.target

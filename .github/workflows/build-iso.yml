@@ -1,0 +1,44 @@
+name: Generate Offline ISO
+
+on:
+  workflow_run:
+    workflows: ["Build Custom Image"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    name: Build Bootable ISO
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+      - name: Free up runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h
+
+      - name: Install BlueBuild CLI
+        run: |
+          curl -sL https://github.com | tar -xz
+          sudo mv bluebuild /usr/local/bin/
+          sudo chmod +x /usr/local/bin/bluebuild
+
+      - name: Generate Offline ISO
+        env:
+          IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/bazzite-android-console:latest
+        run: |
+          mkdir -p ./iso-output
+          sudo bluebuild generate-iso \
+            --iso-name bazzite-android-console.iso \
+            --output-dir ./iso-output \
+            image "$IMAGE_NAME"
+
+      - name: Upload ISO to GoFile & Print Link
+        run: |
+          SERVER=$(curl -s https://gofile.io | jq -r '.data.servers[0].name')
+          RESPONSE=$(curl -s -F "file=@./iso-output/bazzite-android-console.iso" "https://${SERVER}.gofile.io/contents/uploadfile")
+          DOWNLOAD_URL=$(echo "$RESPONSE" | jq -r '.data.downloadPage')
+          echo "### ISO Build Complete!" >> $GITHUB_STEP_SUMMARY
+          echo "**Download your bootable ISO here:** $DOWNLOAD_URL" >> $GITHUB_STEP_SUMMARY

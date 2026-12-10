@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize Waydroid Android 16 and sideload Moonlight
+After=network-online.target
+Before=display-manager.service
+ConditionPathExists=!/var/lib/waydroid/.firstboot_done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/waydroid-firstboot-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

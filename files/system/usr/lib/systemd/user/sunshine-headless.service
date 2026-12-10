@@ -1,0 +1,12 @@
+[Unit]
+Description=Sunshine Game Streamer on Headless Display
+After=headless-desktop.service
+
+[Service]
+Environment=WAYLAND_DISPLAY=wayland-headless
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+ExecStart=/usr/bin/sunshine
+Restart=always
+
+[Install]
+WantedBy=default.target

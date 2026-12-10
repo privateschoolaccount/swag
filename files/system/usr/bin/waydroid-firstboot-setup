@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -e
+
+waydroid init -f -i /usr/share/waydroid-extra/images
+
+systemctl start waydroid-container.service
+sleep 8
+
+# Fix Android 16 QPR2 captive portal network detection
+waydroid shell settings put global captive_portal_mode 0
+
+# Sideload Moonlight APK via ADB
+adb connect 192.168.240.112:5555 || true
+adb install -r /usr/share/moonlight/moonlight.apk
+
+touch /var/lib/waydroid/.firstboot_done
