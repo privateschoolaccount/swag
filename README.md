@@ -11,12 +11,14 @@ game streaming.
 **Local display: Android kiosk**
 
 - `kiosk-provision.service` runs on first boot. It picks the regular user,
-  adds it to `video`/`render`/`input`, enables linger, writes SDDM autologin for
-  the `android-kiosk` session, initializes Waydroid from the images baked into
-  the image, and starts the container.
-- SDDM autologins into `android-kiosk`, which is `cage` (a wlroots compositor)
-  on the real display running `waydroid show-full-ui`. Android renders through
-  mesa's gbm gralloc (`ro.hardware.gralloc=minigbm_gbm_mesa`), i.e. on the GPU.
+  adds it to `video`/`render`/`input`, enables linger, writes the display
+  manager autologin (`/etc/plasmalogin.conf.d/`, plus `/etc/sddm.conf.d/` for
+  SDDM variants), initializes Waydroid from the images baked into the image,
+  and starts the container.
+- The display manager autologins into `android-kiosk`, which is `cage` (a
+  wlroots compositor) on the real display running `waydroid show-full-ui`.
+  Android renders through mesa's gbm gralloc
+  (`ro.hardware.gralloc=minigbm_gbm_mesa`), i.e. on the GPU.
 - Waydroid refuses to boot if the container is missing, so the session waits for
   `waydroid-container.service` and exits if it does not come up; `Relogin=true`
   makes SDDM retry.
@@ -27,8 +29,9 @@ game streaming.
   backend. It renders with EGL/GBM on the DRM render node — there is no Xvfb.
   `WLR_RENDERER_ALLOW_SOFTWARE=1` only keeps wlroots usable on hardware without
   a render node; the GPU renderer is always preferred.
-- The session publishes its compositor socket, sets a 1920x1080 output and
-  starts Steam Big Picture.
+- The session publishes its compositor socket, sets a 1920x1080 output and runs
+  Steam Big Picture inside `gamescope --backend wayland` (cage has no XWayland
+  and Steam is an X11 client; gamescope also gives the GPU-rendered FSR path).
 - `sunshine-headless.service` (user) runs Sunshine from the official LizardByte
   Fedora RPM with `capture = wlr` (wlroots screencopy is the only capture backend
   that works against cage) and `encoder = vaapi` (hardware encode on the AMD GPU).
@@ -81,4 +84,5 @@ locally on a Fedora host, see the
 - The kiosk user is detected at first boot. To re-run provisioning (for example
   after changing the user), delete `/var/lib/kiosk/.provisioned` and reboot.
 - If the machine is not meant to boot into Android, remove
-  `/etc/sddm.conf.d/zz-kiosk-autologin.conf`; the streaming session still runs.
+  `/etc/plasmalogin.conf.d/zz-kiosk-autologin.conf`; the streaming session still
+  runs.

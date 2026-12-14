@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # First-boot provisioning for the Android kiosk console.
 #
-# Runs once (kiosk-provision.service) before the Waydroid container and the
-# display manager start. Everything here is idempotent; delete
-# /var/lib/kiosk/.provisioned to run it again on the next boot.
+# Runs once (kiosk-provision.service) before Waydroid and the display manager
+# start. Everything here is idempotent; delete /var/lib/kiosk/.provisioned to
+# run it again on the next boot.
 set -euo pipefail
 
 MARKER=/var/lib/kiosk/.provisioned
@@ -34,28 +34,25 @@ done
 # even when nobody is logged in graphically.
 loginctl enable-linger "$KIOSK_USER" || log "warning: could not enable linger"
 
-# Boot straight into Waydroid on the local display.
-mkdir -p /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/zz-kiosk-autologin.conf <<EOF
-[Autologin]
-User=${KIOSK_USER}
-Session=android-kiosk
-Relogin=true
-EOF
-log "autologin configured for the android-kiosk session"
-
-# Waydroid needs the Android binder driver. Bazzite's kernel provides it as a
-# module; loading it here also creates /dev/binder for the container.
-modprobe binder_linux 2> /dev/null || true
+# Waydroid needs the Android binder driver. Kernels built without it expose
+# nothing here; the init below then reports the failure instead of booting a
+# half-working console.
+modprobe binder_linux 2> /dev/null || modprobe binder 2> /dev/null || true
 if [ ! -e /dev/binder ]; then
     log "warning: /dev/binder is missing, Waydroid will probably fail to start"
 fi
 
-# Waydroid images are baked into the image at /usr/share/waydroid-extra/images.
+# Waydroid defaults come from the same file Bazzite's launcher uses, so the
+# device-specific resolution, density and gralloc stay in one place.
+# shellcheck disable=SC1091
+. /etc/default/waydroid-launcher 2> /dev/null || true
+
+# The images are baked into the image; `waydroid init` copies them from a
+# preinstalled path without touching the network.
 if [ ! -f /var/lib/waydroid/waydroid.cfg ]; then
     if [ -s "$IMAGES_DIR/system.img" ] && [ -s "$IMAGES_DIR/vendor.img" ]; then
         log "initializing Waydroid from the baked images"
-        waydroid init -f -i "$IMAGES_DIR"
+        waydroid init -f
     else
         log "no baked images found, downloading them from the Waydroid OTA channels"
         waydroid init -f -c "$SYSTEM_OTA_CHANNEL" -v "$VENDOR_OTA_CHANNEL"
@@ -66,21 +63,60 @@ fi
 
 restorecon -R /var/lib/waydroid 2> /dev/null || true
 
-# GPU rendering inside Android: gbm gralloc backed by the host's mesa stack
-# (Bazzite's own launcher helper does exactly this).
-if [ -x /usr/libexec/waydroid-container-start ]; then
-    /usr/libexec/waydroid-container-start
-else
+# GPU rendering inside Android: mesa's gbm gralloc, plus the udev/uevent props
+# that let Android see hotplugged controllers (this mirrors Bazzite's
+# waydroid-container-start helper, which cannot be used here because it relies
+# on sudo/pkexec).
+BASE_PROP=/var/lib/waydroid/waydroid_base.prop
+if [ -f "$BASE_PROP" ]; then
     for prop in persist.waydroid.udev=true persist.waydroid.uevent=true; do
-        grep -qx "$prop" /var/lib/waydroid/waydroid_base.prop 2> /dev/null \
-            || echo "$prop" >> /var/lib/waydroid/waydroid_base.prop
+        grep -qx "$prop" "$BASE_PROP" || echo "$prop" >> "$BASE_PROP"
     done
-    sed -i "s|^ro.hardware.gralloc=.*|ro.hardware.gralloc=minigbm_gbm_mesa|" /var/lib/waydroid/waydroid_base.prop
-    systemctl restart waydroid-container.service
+    gralloc="${WAYDROID_GRALLOC:-minigbm_gbm_mesa}"
+    if grep -qE '^ro\.hardware\.gralloc=' "$BASE_PROP"; then
+        sed -i "s|^ro\.hardware\.gralloc=.*|ro.hardware.gralloc=${gralloc}|" "$BASE_PROP"
+    else
+        echo "ro.hardware.gralloc=${gralloc}" >> "$BASE_PROP"
+    fi
+    if [ -n "${WAYDROID_DENSITY:-}" ]; then
+        sed -i "s|^ro\.sf\.lcd_density=.*|ro.sf.lcd_density=${WAYDROID_DENSITY}|" "$BASE_PROP"
+    fi
 fi
 
 systemctl enable waydroid-container.service
 
+# Boot straight into the Waydroid UI on the local display. Bazzite 45 ships
+# Plasma Login Manager; the SDDM path covers variants that still use SDDM.
+KIOSK_SESSION=android-kiosk
+if [ -x /usr/bin/plasmalogin ] || [ -f /usr/lib/systemd/system/plasmalogin.service ]; then
+    DM=plasmalogin
+    CONFIG_DIR=/etc/plasmalogin.conf.d
+else
+    DM=sddm
+    CONFIG_DIR=/etc/sddm.conf.d
+fi
+mkdir -p "$CONFIG_DIR"
+cat > "${CONFIG_DIR}/zz-kiosk-autologin.conf" <<EOF
+[Autologin]
+User=${KIOSK_USER}
+Session=${KIOSK_SESSION}
+Relogin=true
+EOF
+log "autologin for ${KIOSK_SESSION} configured for ${DM}"
+
+# Make sure the display manager really is the one that starts, even if the base
+# image enabled a different one, and that it starts on this first boot too
+# (enabling a unit does not add it to the running boot transaction).
+systemctl enable "$DM.service" > /dev/null 2>&1 || true
+if [ ! -e /etc/systemd/system/display-manager.service ]; then
+    ln -sf "/usr/lib/systemd/system/${DM}.service" /etc/systemd/system/display-manager.service
+fi
+
 mkdir -p "$(dirname "$MARKER")"
 touch "$MARKER"
+
+# Queued without blocking: this unit is ordered before the container and the
+# display manager, so waiting for them here would deadlock.
+systemctl --no-block start waydroid-container.service display-manager.service || true
+
 log "provisioning complete"

@@ -22,7 +22,12 @@ fi
 # Restart the streaming host so it re-reads the (possibly new) socket name.
 systemctl --user --no-block restart sunshine-headless.service || true
 
-# Steam Big Picture is the streaming desktop. To get gamescope's FSR/upscaler
-# in front of it, replace the line below with:
-#   exec gamescope --backend wayland -W 1920 -H 1080 -r 60 -- steam -gamepadui
+# Steam Big Picture is an X11 client and cage has no XWayland, so gamescope
+# provides the X server, renders through Vulkan on the GPU and presents one
+# fullscreen surface to cage (which Sunshine then captures).
+if command -v gamescope > /dev/null 2>&1; then
+    exec gamescope --backend wayland \
+        -W 1920 -H 1080 -w 1920 -h 1080 -r 60 \
+        -e -- steam -gamepadui
+fi
 exec steam -gamepadui

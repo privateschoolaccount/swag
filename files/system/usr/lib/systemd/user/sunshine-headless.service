@@ -8,7 +8,7 @@ StartLimitIntervalSec=0
 Type=simple
 Environment=XDG_RUNTIME_DIR=%t
 # Written by the headless session once its compositor is up.
-EnvironmentFile=-/run/user/%U/headless-desktop.env
+EnvironmentFile=-%t/headless-desktop.env
 ExecStartPre=/usr/bin/sunshine-headless-config
 ExecStart=/usr/bin/sunshine-headless-run
 Restart=always

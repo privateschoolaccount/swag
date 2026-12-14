@@ -23,10 +23,12 @@ modules:
         destination: /
 
   - type: default-flatpaks
-    notify: false
-    system:
-      install:
-        - com.heroicgameslauncher.hgl
+    configurations:
+      - scope: system
+        repo:
+          title: Flathub (system)
+        install:
+          - com.heroicgameslauncher.hgl
 
   - type: systemd
     system:

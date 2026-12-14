@@ -1,7 +1,7 @@
 [Unit]
 Description=Provision the Android kiosk console (Waydroid images, autologin, GPU access)
 After=local-fs.target
-Before=waydroid-container.service display-manager.service
+Before=waydroid-container.service display-manager.service plasmalogin.service
 ConditionPathExists=!/var/lib/kiosk/.provisioned
 
 [Service]

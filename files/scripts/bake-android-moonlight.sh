@@ -20,15 +20,23 @@ mkdir -p "$IMAGES_DIR" "$MOONLIGHT_DIR"
 
 fetch_ota() {
     local json_url=$1 destination=$2
-    local url sha256 filename
+    local json_file url sha256 filename
 
-    mapfile -t entry < <(curl -fsSL --retry 5 --retry-delay 5 "$json_url" | python3 -c '
+    json_file=$(mktemp)
+    curl -fsSL --retry 5 --retry-delay 5 "$json_url" -o "$json_file"
+    mapfile -t entry < <(python3 - "$json_file" <<'PY'
 import json, sys
-response = json.load(sys.stdin)["response"][0]
+response = json.load(open(sys.argv[1]))["response"][0]
 print(response["url"])
 print(response["id"])
 print(response["filename"])
-')
+PY
+)
+    rm -f "$json_file"
+    if [ "${#entry[@]}" -ne 3 ]; then
+        echo "ERROR: could not read the OTA channel ${json_url}" >&2
+        exit 1
+    fi
     url=${entry[0]}
     sha256=${entry[1]}
     filename=${entry[2]}
