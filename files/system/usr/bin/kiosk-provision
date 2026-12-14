@@ -108,8 +108,9 @@ log "autologin for ${KIOSK_SESSION} configured for ${DM}"
 # image enabled a different one, and that it starts on this first boot too
 # (enabling a unit does not add it to the running boot transaction).
 systemctl enable "$DM.service" > /dev/null 2>&1 || true
-if [ ! -e /etc/systemd/system/display-manager.service ]; then
+if [ "$(readlink -f /etc/systemd/system/display-manager.service 2> /dev/null)" != "/usr/lib/systemd/system/${DM}.service" ]; then
     ln -sf "/usr/lib/systemd/system/${DM}.service" /etc/systemd/system/display-manager.service
+    log "display-manager.service now points at ${DM}"
 fi
 
 mkdir -p "$(dirname "$MARKER")"

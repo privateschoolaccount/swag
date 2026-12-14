@@ -8,6 +8,10 @@ ConditionPathExists=!/var/lib/kiosk/.provisioned
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/kiosk-provision
+# Never let Waydroid wait on a console prompt: there is nothing to answer it.
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
 TimeoutStartSec=15min
 
 [Install]
