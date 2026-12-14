@@ -5,6 +5,7 @@ on:
     # Must match the `name:` of build.yml.
     workflows: ["bluebuild"]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 jobs:

@@ -110,6 +110,7 @@ log "autologin for ${KIOSK_SESSION} configured for ${DM}"
 systemctl enable "$DM.service" > /dev/null 2>&1 || true
 if [ "$(readlink -f /etc/systemd/system/display-manager.service 2> /dev/null)" != "/usr/lib/systemd/system/${DM}.service" ]; then
     ln -sf "/usr/lib/systemd/system/${DM}.service" /etc/systemd/system/display-manager.service
+    systemctl daemon-reload
     log "display-manager.service now points at ${DM}"
 fi
 
