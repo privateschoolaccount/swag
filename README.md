@@ -49,11 +49,11 @@ update channel.
 
 ```bash
 # unsigned first, to get the signing keys and policy
-sudo bootc switch ghcr.io/privateschoolaccount/swag:latest
+sudo bootc switch ghcr.io/privateschoolaccount/bazzite-android-console:latest
 sudo systemctl reboot
 
 # then enforce signatures
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/privateschoolaccount/swag:latest
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/privateschoolaccount/bazzite-android-console:latest
 sudo systemctl reboot
 ```
 
@@ -64,7 +64,7 @@ The build runs daily at 06:00 UTC and on every push.
 Images are signed with [Sigstore](https://www.sigstore.dev/)'s `cosign`:
 
 ```bash
-cosign verify --key cosign.pub ghcr.io/privateschoolaccount/swag
+cosign verify --key cosign.pub ghcr.io/privateschoolaccount/bazzite-android-console
 ```
 
 ## ISO

@@ -10,14 +10,10 @@ set -euo pipefail
 printf 'WAYLAND_DISPLAY=%s\n' "$WAYLAND_DISPLAY" > "$XDG_RUNTIME_DIR/headless-desktop.env"
 
 # The headless output starts at 1280x720; give it the stream resolution.
-if command -v wlr-randr > /dev/null 2>&1; then
-    output=$(wlr-randr --json 2> /dev/null \
-        | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["name"])' 2> /dev/null \
-        || true)
-    if [ -n "${output:-}" ]; then
-        wlr-randr --output "$output" --custom-mode "${HEADLESS_MODE:-1920x1080}" > /dev/null 2>&1 || true
-    fi
-fi
+# wlroots names headless outputs HEADLESS-1, HEADLESS-2, ...
+for output in HEADLESS-1 HEADLESS-2; do
+    wlr-randr --output "$output" --custom-mode "${HEADLESS_MODE:-1920x1080}" > /dev/null 2>&1 && break
+done || true
 
 # Restart the streaming host so it re-reads the (possibly new) socket name.
 systemctl --user --no-block restart sunshine-headless.service || true

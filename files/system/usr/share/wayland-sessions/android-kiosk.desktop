@@ -1,6 +1,8 @@
 [Desktop Entry]
 Name=Android Kiosk
 Comment=Boots straight into the Waydroid Android UI (GPU rendered)
-Exec=/usr/bin/android-kiosk-session
+# cage is the compositor that owns the DRM output; the Android UI is its only
+# client. Without cage there is no Wayland display for Waydroid to use.
+Exec=/usr/bin/cage -- /usr/bin/android-kiosk-session
 Type=Application
 DesktopNames=cage

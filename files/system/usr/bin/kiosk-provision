@@ -34,13 +34,9 @@ done
 # even when nobody is logged in graphically.
 loginctl enable-linger "$KIOSK_USER" || log "warning: could not enable linger"
 
-# Waydroid needs the Android binder driver. Kernels built without it expose
-# nothing here; the init below then reports the failure instead of booting a
-# half-working console.
-modprobe binder_linux 2> /dev/null || modprobe binder 2> /dev/null || true
-if [ ! -e /dev/binder ]; then
-    log "warning: /dev/binder is missing, Waydroid will probably fail to start"
-fi
+# Waydroid loads the Android binder driver and creates /dev/binder* itself
+# (modprobe binder_linux with the right devices= list plus a binderfs mount),
+# so nothing has to be done here; the check afterwards only reports failures.
 
 # Waydroid defaults come from the same file Bazzite's launcher uses, so the
 # device-specific resolution, density and gralloc stay in one place.
@@ -62,6 +58,10 @@ else
 fi
 
 restorecon -R /var/lib/waydroid 2> /dev/null || true
+
+if [ ! -e /dev/binder ]; then
+    log "warning: /dev/binder is missing, the Waydroid container will not start"
+fi
 
 # GPU rendering inside Android: mesa's gbm gralloc, plus the udev/uevent props
 # that let Android see hotplugged controllers (this mirrors Bazzite's
