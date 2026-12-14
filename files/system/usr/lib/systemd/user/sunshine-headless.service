@@ -1,12 +1,18 @@
 [Unit]
-Description=Sunshine Game Streamer on Headless Display
+Description=Sunshine streaming host for the headless Wayland session
 After=headless-desktop.service
+Wants=headless-desktop.service
+StartLimitIntervalSec=0
 
 [Service]
-Environment=WAYLAND_DISPLAY=wayland-headless
-Environment=XDG_RUNTIME_DIR=/run/user/%U
-ExecStart=/usr/bin/sunshine
+Type=simple
+Environment=XDG_RUNTIME_DIR=%t
+# Written by the headless session once its compositor is up.
+EnvironmentFile=-/run/user/%U/headless-desktop.env
+ExecStartPre=/usr/bin/sunshine-headless-config
+ExecStart=/usr/bin/sunshine-headless-run
 Restart=always
+RestartSec=3
 
 [Install]
 WantedBy=default.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Provision the Android kiosk console (Waydroid images, autologin, GPU access)
+After=local-fs.target
+Before=waydroid-container.service display-manager.service
+ConditionPathExists=!/var/lib/kiosk/.provisioned
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/kiosk-provision
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target

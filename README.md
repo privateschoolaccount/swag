@@ -1,43 +1,84 @@
-# swag &nbsp; [![bluebuild build badge](https://github.com/privateschoolaccount/swag/actions/workflows/build.yml/badge.svg)](https://github.com/privateschoolaccount/swag/actions/workflows/build.yml)
+# swag — Android console on Bazzite
 
-See the [BlueBuild docs](https://blue-build.org/how-to/setup/) for quick setup instructions for setting up your own repository based on this template.
+A [BlueBuild](https://blue-build.org) image for an AMD gaming machine that is used
+as an Android console: the machine boots straight into Android (via
+[Waydroid](https://waydro.id)) on the local display, while a separate headless
+GPU session runs Steam for [Sunshine](https://github.com/LizardByte/Sunshine)
+game streaming.
 
-After setup, it is recommended you update this README to describe your custom image.
+## What the image does
 
-## Installation
+**Local display: Android kiosk**
 
-> [!WARNING]  
-> [This is an experimental feature](https://www.fedoraproject.org/wiki/Changes/OstreeNativeContainerStable), try at your own discretion.
+- `kiosk-provision.service` runs on first boot. It picks the regular user,
+  adds it to `video`/`render`/`input`, enables linger, writes SDDM autologin for
+  the `android-kiosk` session, initializes Waydroid from the images baked into
+  the image, and starts the container.
+- SDDM autologins into `android-kiosk`, which is `cage` (a wlroots compositor)
+  on the real display running `waydroid show-full-ui`. Android renders through
+  mesa's gbm gralloc (`ro.hardware.gralloc=minigbm_gbm_mesa`), i.e. on the GPU.
+- Waydroid refuses to boot if the container is missing, so the session waits for
+  `waydroid-container.service` and exits if it does not come up; `Relogin=true`
+  makes SDDM retry.
 
-To rebase an existing atomic Fedora installation to the latest build:
+**Streaming: headless GPU session**
 
-- First rebase to the unsigned image, to get the proper signing keys and policies installed:
-  ```
-  bootc switch ghcr.io/privateschoolaccount/swag:latest
-  ```
-- Reboot to complete the rebase:
-  ```
-  systemctl reboot
-  ```
-- Then rebase to the signed image, like so:
-  ```
-  bootc switch --enforce-container-sigpolicy ghcr.io/privateschoolaccount/swag:latest
-  ```
-- Reboot again to complete the installation
-  ```
-  systemctl reboot
-  ```
+- `headless-desktop.service` (user) runs `cage` with the wlroots *headless*
+  backend. It renders with EGL/GBM on the DRM render node — there is no Xvfb.
+  `WLR_RENDERER_ALLOW_SOFTWARE=1` only keeps wlroots usable on hardware without
+  a render node; the GPU renderer is always preferred.
+- The session publishes its compositor socket, sets a 1920x1080 output and
+  starts Steam Big Picture.
+- `sunshine-headless.service` (user) runs Sunshine from the official LizardByte
+  Fedora RPM with `capture = wlr` (wlroots screencopy is the only capture backend
+  that works against cage) and `encoder = vaapi` (hardware encode on the AMD GPU).
 
-The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipe.yml`, so you won't get accidentally updated to the next major version.
+**Android app updates via BlueBuild**
 
-## ISO
+The Waydroid images and the Moonlight APK are downloaded and checksum-verified at
+build time (`files/scripts/bake-android-moonlight.sh`). On every session start the
+baked APK's checksum is compared with the marker in
+`~/.local/share/waydroid/.sideloaded-apk.sha256`; when a new image ships a newer
+APK it is re-installed with `waydroid app install`. OS updates are the Android app
+update channel.
 
-If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
+## Install
+
+```bash
+# unsigned first, to get the signing keys and policy
+sudo bootc switch ghcr.io/privateschoolaccount/swag:latest
+sudo systemctl reboot
+
+# then enforce signatures
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/privateschoolaccount/swag:latest
+sudo systemctl reboot
+```
+
+The build runs daily at 06:00 UTC and on every push.
 
 ## Verification
 
-These images are signed with [Sigstore](https://www.sigstore.dev/)'s [cosign](https://github.com/sigstore/cosign). You can verify the signature by downloading the `cosign.pub` file from this repo and running the following command:
+Images are signed with [Sigstore](https://www.sigstore.dev/)'s `cosign`:
 
 ```bash
 cosign verify --key cosign.pub ghcr.io/privateschoolaccount/swag
 ```
+
+## ISO
+
+`build-iso.yml` builds an offline ISO from the published image with
+`bluebuild generate-iso` and uploads it to GoFile. You can also generate one
+locally on a Fedora host, see the
+[BlueBuild ISO docs](https://blue-build.org/how-to/generate-iso/).
+
+## Notes and caveats
+
+- The Waydroid images are the official upstream ones (LineageOS 20, Android 13,
+  GAPPS channel so the Play Store is available). Switch to the `VANILLA.json`
+  channel in `files/scripts/bake-android-moonlight.sh` for a smaller image.
+  Community Android 14+ images are not covered by Waydroid's own tooling.
+- Steam requires a login once; Sunshine's credentials are set up on first run.
+- The kiosk user is detected at first boot. To re-run provisioning (for example
+  after changing the user), delete `/var/lib/kiosk/.provisioned` and reboot.
+- If the machine is not meant to boot into Android, remove
+  `/etc/sddm.conf.d/zz-kiosk-autologin.conf`; the streaming session still runs.

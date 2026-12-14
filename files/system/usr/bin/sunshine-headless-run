@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Waits for the headless compositor to publish its Wayland socket, then hands
+# over to Sunshine with that display in its environment.
+set -euo pipefail
+
+: "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be set}"
+
+env_file="$XDG_RUNTIME_DIR/headless-desktop.env"
+for _ in $(seq 1 120); do
+    [ -s "$env_file" ] && break
+    sleep 1
+done
+
+if [ ! -s "$env_file" ]; then
+    echo "headless compositor never exported a Wayland display" >&2
+    exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+. "$env_file"
+set +a
+
+if [ ! -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; then
+    echo "Wayland socket $WAYLAND_DISPLAY is not available" >&2
+    exit 1
+fi
+
+echo "starting Sunshine on $WAYLAND_DISPLAY"
+exec /usr/bin/sunshine

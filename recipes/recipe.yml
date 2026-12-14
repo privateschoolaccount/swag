@@ -1,15 +1,18 @@
 name: bazzite-android-console
-description: Android 16 (Waydroid) primary UI on Bazzite with EAC v2 & Sunshine streaming
+description: Bazzite console that boots into Android (Waydroid, GPU rendered) and hosts a headless Sunshine game-streaming session
 base-image: ghcr.io/ublue-os/bazzite
 image-version: latest
 
 modules:
-  - type: rpm-ostree
-    install:
-      - cage
-      - android-tools
-      - unzip
+  # Sunshine is no longer shipped in the Bazzite base image, so install the
+  # official Fedora RPM for the base image's release.
+  - type: script
+    scripts:
+      - install-sunshine.sh
 
+  # Bake the Waydroid system/vendor images and the Moonlight APK into the image
+  # (no 1.4 GB download on first boot, and OS updates become the Android app
+  # update channel).
   - type: script
     scripts:
       - bake-android-moonlight.sh
@@ -25,16 +28,17 @@ modules:
       install:
         - com.heroicgameslauncher.hgl
 
-  - type: kargs
-    kargs:
-      - lockdown=integrity
-      - lsm=landlock,lockdown,yama,integrity,selinux,bpf
-      - kexec_load_disabled=1
-
   - type: systemd
     system:
       enabled:
-        - waydroid-firstboot.service
+        # First boot: Waydroid init from the baked images, autologin, GPU access.
+        - kiosk-provision.service
+        # Android must be up before the display manager starts.
+        - waydroid-container.service
+      masked:
+        # The RPM ships a system-wide Sunshine service; this image runs Sunshine
+        # as a user service so it can see the headless Wayland session.
+        - sunshine.service
     user:
       enabled:
         - headless-desktop.service

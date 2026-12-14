@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Headless GPU compositor for game streaming.
+#
+# wlroots' headless backend renders through the DRM render node with EGL/GBM,
+# so the desktop is composited on the AMD GPU and Sunshine can capture it with
+# wlr-screencopy. This deliberately does not use Xvfb/pixman for output:
+# WLR_RENDERER_ALLOW_SOFTWARE merely keeps wlroots usable on machines without a
+# render node instead of refusing to start.
+set -euo pipefail
+
+: "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be set}"
+
+export WLR_BACKENDS=headless
+export WLR_HEADLESS_OUTPUTS=1
+export WLR_LIBINPUT_NO_DEVICES=1
+export WLR_RENDERER=gles2
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+export XDG_SESSION_TYPE=wayland
+
+# Drop the previous run's socket name so Sunshine never talks to a dead display.
+rm -f "$XDG_RUNTIME_DIR/headless-desktop.env"
+
+exec /usr/bin/cage -- /usr/bin/headless-gaming-session

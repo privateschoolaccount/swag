@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Seed/refresh the Sunshine options that this image depends on.
+#
+# capture = wlr  : the headless session is cage, a wlroots compositor, so
+#                  wlr-screencopy is the only capture backend that works.
+# encoder = vaapi: hardware encoding on the AMD GPU.
+set -euo pipefail
+
+conf_dir="${XDG_CONFIG_HOME:-$HOME/.config}/sunshine"
+conf="$conf_dir/sunshine.conf"
+
+mkdir -p "$conf_dir"
+touch "$conf"
+
+set_option() {
+    local key=$1 value=$2
+    if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$conf"; then
+        sed -i -E "s|^[[:space:]]*${key}[[:space:]]*=.*|${key} = ${value}|" "$conf"
+    else
+        printf '%s = %s\n' "$key" "$value" >> "$conf"
+    fi
+}
+
+set_option capture wlr
+set_option encoder vaapi

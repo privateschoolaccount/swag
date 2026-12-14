@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Runs inside the headless cage compositor: publishes the compositor socket for
+# Sunshine, sets a streaming-friendly mode and starts the game UI.
+set -euo pipefail
+
+: "${WAYLAND_DISPLAY:?cage must export WAYLAND_DISPLAY}"
+: "${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR must be set}"
+
+# Sunshine's user service reads this file to find the right compositor.
+printf 'WAYLAND_DISPLAY=%s\n' "$WAYLAND_DISPLAY" > "$XDG_RUNTIME_DIR/headless-desktop.env"
+
+# The headless output starts at 1280x720; give it the stream resolution.
+if command -v wlr-randr > /dev/null 2>&1; then
+    output=$(wlr-randr --json 2> /dev/null \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["name"])' 2> /dev/null \
+        || true)
+    if [ -n "${output:-}" ]; then
+        wlr-randr --output "$output" --custom-mode "${HEADLESS_MODE:-1920x1080}" > /dev/null 2>&1 || true
+    fi
+fi
+
+# Restart the streaming host so it re-reads the (possibly new) socket name.
+systemctl --user --no-block restart sunshine-headless.service || true
+
+# Steam Big Picture is the streaming desktop. To get gamescope's FSR/upscaler
+# in front of it, replace the line below with:
+#   exec gamescope --backend wayland -W 1920 -H 1080 -r 60 -- steam -gamepadui
+exec steam -gamepadui

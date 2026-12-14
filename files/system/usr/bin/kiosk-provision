@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# First-boot provisioning for the Android kiosk console.
+#
+# Runs once (kiosk-provision.service) before the Waydroid container and the
+# display manager start. Everything here is idempotent; delete
+# /var/lib/kiosk/.provisioned to run it again on the next boot.
+set -euo pipefail
+
+MARKER=/var/lib/kiosk/.provisioned
+IMAGES_DIR=/usr/share/waydroid-extra/images
+SYSTEM_OTA_CHANNEL="https://ota.waydro.id/system"
+VENDOR_OTA_CHANNEL="https://ota.waydro.id/vendor"
+
+log() { echo "kiosk-provision: $*"; }
+
+# The user the image was installed for. Bazzite does not create a fixed name,
+# so take the first regular (login-capable) account.
+KIOSK_USER="${KIOSK_USER:-$(awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ { print $1; exit }' /etc/passwd)}"
+if [ -z "$KIOSK_USER" ]; then
+    log "no regular user found; cannot provision the kiosk"
+    exit 1
+fi
+log "provisioning kiosk for user ${KIOSK_USER}"
+
+# GPU + input access: /dev/dri (video/render) for Waydroid's gbm gralloc and
+# /dev/uinput for Sunshine's virtual mouse/keyboard.
+for group in video render input; do
+    if getent group "$group" > /dev/null && ! id -nG "$KIOSK_USER" | tr ' ' '\n' | grep -qx "$group"; then
+        usermod --append --groups "$group" "$KIOSK_USER"
+    fi
+done
+
+# Keep the user manager (and therefore the headless streaming session) alive
+# even when nobody is logged in graphically.
+loginctl enable-linger "$KIOSK_USER" || log "warning: could not enable linger"
+
+# Boot straight into Waydroid on the local display.
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/zz-kiosk-autologin.conf <<EOF
+[Autologin]
+User=${KIOSK_USER}
+Session=android-kiosk
+Relogin=true
+EOF
+log "autologin configured for the android-kiosk session"
+
+# Waydroid needs the Android binder driver. Bazzite's kernel provides it as a
+# module; loading it here also creates /dev/binder for the container.
+modprobe binder_linux 2> /dev/null || true
+if [ ! -e /dev/binder ]; then
+    log "warning: /dev/binder is missing, Waydroid will probably fail to start"
+fi
+
+# Waydroid images are baked into the image at /usr/share/waydroid-extra/images.
+if [ ! -f /var/lib/waydroid/waydroid.cfg ]; then
+    if [ -s "$IMAGES_DIR/system.img" ] && [ -s "$IMAGES_DIR/vendor.img" ]; then
+        log "initializing Waydroid from the baked images"
+        waydroid init -f -i "$IMAGES_DIR"
+    else
+        log "no baked images found, downloading them from the Waydroid OTA channels"
+        waydroid init -f -c "$SYSTEM_OTA_CHANNEL" -v "$VENDOR_OTA_CHANNEL"
+    fi
+else
+    log "Waydroid is already initialized"
+fi
+
+restorecon -R /var/lib/waydroid 2> /dev/null || true
+
+# GPU rendering inside Android: gbm gralloc backed by the host's mesa stack
+# (Bazzite's own launcher helper does exactly this).
+if [ -x /usr/libexec/waydroid-container-start ]; then
+    /usr/libexec/waydroid-container-start
+else
+    for prop in persist.waydroid.udev=true persist.waydroid.uevent=true; do
+        grep -qx "$prop" /var/lib/waydroid/waydroid_base.prop 2> /dev/null \
+            || echo "$prop" >> /var/lib/waydroid/waydroid_base.prop
+    done
+    sed -i "s|^ro.hardware.gralloc=.*|ro.hardware.gralloc=minigbm_gbm_mesa|" /var/lib/waydroid/waydroid_base.prop
+    systemctl restart waydroid-container.service
+fi
+
+systemctl enable waydroid-container.service
+
+mkdir -p "$(dirname "$MARKER")"
+touch "$MARKER"
+log "provisioning complete"

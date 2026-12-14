@@ -1,5 +1,6 @@
 [Desktop Entry]
-Name=Android 16 Kiosk
-Comment=Boots straight into Waydroid Android 16
+Name=Android Kiosk
+Comment=Boots straight into the Waydroid Android UI (GPU rendered)
 Exec=/usr/bin/android-kiosk-session
 Type=Application
+DesktopNames=cage

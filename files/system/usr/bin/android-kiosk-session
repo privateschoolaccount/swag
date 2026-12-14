@@ -1,3 +1,54 @@
 #!/usr/bin/env bash
-export WLR_NO_HARDWARE_CURSORS=1
-exec cage -s -- waydroid show-full-ui
+# The wayland-session that boots into Android: runs inside `cage` (GPU backed,
+# DRM on the local display), starts the per-user Waydroid session, keeps the
+# baked Moonlight APK up to date and then shows the full Android UI.
+set -euo pipefail
+
+APK=/usr/share/moonlight/moonlight.apk
+APK_CHECKSUM_FILE=/usr/share/moonlight/moonlight.apk.sha256
+SIDELOAD_MARKER="${XDG_DATA_HOME:-$HOME/.local/share}/waydroid/.sideloaded-apk.sha256"
+
+log() { echo "android-kiosk: $*"; }
+
+# Wait for the system Waydroid container to come up. First boot can take a while
+# because kiosk-provision initializes the container right before this starts.
+if ! systemctl is-active --quiet waydroid-container.service; then
+    log "waiting for waydroid-container.service"
+    timeout 120 bash -c '
+        until systemctl is-active --quiet waydroid-container.service; do sleep 2; done
+    ' || { log "waydroid-container.service did not start"; exit 1; }
+fi
+
+# The session is per user and attaches Android to this compositor.
+waydroid session start > /dev/null 2>&1 &
+
+log "waiting for the Waydroid session"
+for _ in $(seq 1 120); do
+    if waydroid status 2> /dev/null | grep -q 'Session:.*RUNNING'; then
+        break
+    fi
+    sleep 1
+done
+if ! waydroid status 2> /dev/null | grep -q 'Session:.*RUNNING'; then
+    log "Waydroid session did not reach RUNNING"
+    exit 1
+fi
+
+# Re-sideload Moonlight whenever the APK baked into the image changed, which is
+# how BlueBuild updates ship Android apps to this machine.
+if [ -s "$APK" ] && [ -s "$APK_CHECKSUM_FILE" ]; then
+    wanted=$(cat "$APK_CHECKSUM_FILE")
+    current=$(cat "$SIDELOAD_MARKER" 2> /dev/null || true)
+    if [ "$wanted" != "$current" ]; then
+        log "installing Moonlight ${wanted:0:12}"
+        if waydroid app install "$APK"; then
+            mkdir -p "$(dirname "$SIDELOAD_MARKER")"
+            echo "$wanted" > "$SIDELOAD_MARKER"
+        else
+            log "Moonlight install failed, will retry on the next session"
+        fi
+    fi
+fi
+
+log "starting the Android UI"
+exec waydroid show-full-ui

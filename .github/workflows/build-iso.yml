@@ -2,7 +2,8 @@ name: Generate Offline ISO
 
 on:
   workflow_run:
-    workflows: ["Build Custom Image"]
+    # Must match the `name:` of build.yml.
+    workflows: ["bluebuild"]
     types: [completed]
   workflow_dispatch:
 
@@ -19,26 +20,37 @@ jobs:
           sudo docker image prune --all --force
           df -h
 
+      # The CLI is distributed through its installer image, which needs a
+      # container runtime (docker is preinstalled on the runner).
       - name: Install BlueBuild CLI
         run: |
-          curl -sL https://github.com | tar -xz
-          sudo mv bluebuild /usr/local/bin/
-          sudo chmod +x /usr/local/bin/bluebuild
+          bash <(curl -fsSL https://raw.githubusercontent.com/blue-build/cli/main/install.sh)
+          bluebuild --version
+
+      - name: Install podman (used to run bootc-image-builder)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
 
       - name: Generate Offline ISO
         env:
           IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/bazzite-android-console:latest
         run: |
           mkdir -p ./iso-output
-          sudo bluebuild generate-iso \
+          sudo -E bluebuild generate-iso \
             --iso-name bazzite-android-console.iso \
             --output-dir ./iso-output \
             image "$IMAGE_NAME"
+          ls -lh ./iso-output
 
-      - name: Upload ISO to GoFile & Print Link
+      - name: Upload ISO to GoFile & print link
         run: |
-          SERVER=$(curl -s https://gofile.io | jq -r '.data.servers[0].name')
-          RESPONSE=$(curl -s -F "file=@./iso-output/bazzite-android-console.iso" "https://${SERVER}.gofile.io/contents/uploadfile")
+          TOKEN=$(curl -fsS -X POST https://api.gofile.io/accounts | jq -r '.data.token')
+          SERVER=$(curl -fsS https://api.gofile.io/servers | jq -r '.data.servers[0].name')
+          RESPONSE=$(curl -fsS \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -F "file=@./iso-output/bazzite-android-console.iso" \
+            "https://${SERVER}.gofile.io/contents/uploadfile")
           DOWNLOAD_URL=$(echo "$RESPONSE" | jq -r '.data.downloadPage')
-          echo "### ISO Build Complete!" >> $GITHUB_STEP_SUMMARY
-          echo "**Download your bootable ISO here:** $DOWNLOAD_URL" >> $GITHUB_STEP_SUMMARY
+          echo "### ISO build complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Download:** ${DOWNLOAD_URL}" >> "$GITHUB_STEP_SUMMARY"
