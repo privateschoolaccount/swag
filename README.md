@@ -74,6 +74,20 @@ cosign verify --key cosign.pub ghcr.io/privateschoolaccount/bazzite-android-cons
 locally on a Fedora host, see the
 [BlueBuild ISO docs](https://blue-build.org/how-to/generate-iso/).
 
+## First boot
+
+- Expect a minute or two of black screen: `kiosk-provision.service` copies the
+  baked images into `/var/lib/waydroid` before the display manager starts.
+  Progress is in `journalctl -u kiosk-provision`.
+- `waydroid status` should then report `Session: RUNNING` and
+  `Container: RUNNING`, and `waydroid prop get ro.hardware.gralloc` should say
+  `minigbm_gbm_mesa` (i.e. Android is on the GPU, not SwiftShader).
+- Sunshine listens on the usual 47984-47990 ports; pair from Moonlight with the
+  PIN from `https://localhost:47990`. Its first-run credentials are in
+  `journalctl --user -u sunshine-headless`.
+- The streaming session is independent of the kiosk: `systemctl --user status
+  headless-desktop sunshine-headless` works even while Android owns the screen.
+
 ## Notes and caveats
 
 - The Waydroid images are the official upstream ones (LineageOS 20, Android 13,
