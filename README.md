@@ -67,8 +67,9 @@ The build runs daily at 06:00 UTC and on every push.
 signs the result with cosign. Each successful `bluebuild` run on `main`
 triggers `Generate Offline ISO` (`workflow_run`), which pulls that image,
 rebuilds the offline ISO with the current installer theme, and uploads it to
-GoFile (the link is in the workflow run summary). The ISO workflow can also be
-started manually with `workflow_dispatch`.
+GoFile (the link is printed in the upload step log, written to the workflow run
+summary, and saved in the `iso-download-url` artifact). The ISO workflow can
+also be started manually with `workflow_dispatch`.
 
 **On the installed machine.** Bazzite is an image-based (bootc/ostree) system
 and ships Universal Blue's `uupd`; Bazzite enables `uupd.timer` and disables
