@@ -88,5 +88,18 @@ jobs:
             -F "file=@./iso-output/bazzite-android-console.iso" \
             "https://${SERVER}.gofile.io/contents/uploadfile")
           DOWNLOAD_URL=$(echo "$RESPONSE" | jq -r '.data.downloadPage')
+          if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" = "null" ]; then
+            echo "GoFile upload failed: $RESPONSE" >&2
+            exit 1
+          fi
+          echo "Download: ${DOWNLOAD_URL}"
+          printf '%s\n' "$DOWNLOAD_URL" > ./iso-output/download-url.txt
           echo "### ISO build complete" >> "$GITHUB_STEP_SUMMARY"
           echo "**Download:** ${DOWNLOAD_URL}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload download link
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-download-url
+          path: ./iso-output/download-url.txt
+          if-no-files-found: error
