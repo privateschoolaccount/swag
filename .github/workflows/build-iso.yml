@@ -21,6 +21,9 @@ jobs:
           sudo docker image prune --all --force
           df -h
 
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       # The CLI is distributed through its installer image, which needs a
       # container runtime (docker is preinstalled on the runner).
       - name: Install BlueBuild CLI
