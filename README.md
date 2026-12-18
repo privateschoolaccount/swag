@@ -59,6 +59,39 @@ sudo systemctl reboot
 
 The build runs daily at 06:00 UTC and on every push.
 
+## Automatic updates
+
+**Image pipeline (this repo).** `.github/workflows/build.yml` rebuilds
+`ghcr.io/privateschoolaccount/bazzite-android-console:latest` every day at
+06:00 UTC and on every push to `main` (markdown-only pushes are skipped), then
+signs the result with cosign. Each successful `bluebuild` run on `main`
+triggers `Generate Offline ISO` (`workflow_run`), which pulls that image,
+rebuilds the offline ISO with the current installer theme, and uploads it to
+GoFile (the link is in the workflow run summary). The ISO workflow can also be
+started manually with `workflow_dispatch`.
+
+**On the installed machine.** Bazzite is an image-based (bootc/ostree) system
+and ships Universal Blue's `uupd`; Bazzite enables `uupd.timer` and disables
+the old `rpm-ostreed-automatic.timer`. The timer fires daily at 04:00 local
+time with up to 15 minutes of random delay, and `Persistent=true` makes it
+catch up after the machine was off or asleep. `uupd` runs
+`bootc upgrade --check` against the registry; if the image digest changed, it
+pulls and stages the new image with `bootc upgrade` (it also handles Flatpak
+and firmware updates). The staged deployment becomes the running system on the
+next reboot.
+
+```bash
+ujust update          # trigger an update check/apply now (wraps uupd)
+sudo bootc status     # see booted vs. staged image
+sudo systemctl reboot # switch to the staged image
+```
+
+Android apps ride along with image updates: the new image carries a new
+Moonlight APK checksum, so the next kiosk session re-sideloads it
+automatically. Apps installed through the Play Store update themselves inside
+Android. (The baked Waydroid system/vendor images are used when Waydroid is
+first initialized; they are not hot-swapped on later image updates.)
+
 ## Verification
 
 Images are signed with [Sigstore](https://www.sigstore.dev/)'s `cosign`:
@@ -70,8 +103,15 @@ cosign verify --key cosign.pub ghcr.io/privateschoolaccount/bazzite-android-cons
 ## ISO
 
 `build-iso.yml` builds an offline ISO from the published image with
-`bluebuild generate-iso` and uploads it to GoFile. You can also generate one
-locally on a Fedora host, see the
+`bluebuild generate-iso`. The installer runs in its own Fedora live
+environment, so the MUI 3 (Amiga Magic User Interface 3.x: gray beveled
+widgets, blue gradient title bars) theme cannot be shipped inside our container
+image: the workflow packages `installer-theme/` (GTK CSS + logo) as an Anaconda
+updates image (`updates.img`, a gzip cpio archive) and runs `mkksiso --updates`
+on the generated ISO. That overlays `/usr/share/anaconda/anaconda-gtk.css` and
+`/usr/share/anaconda/pixmaps/mui3-logo.svg` onto the live installer and adds
+`inst.updates=hd:LABEL=...:/updates.img` to the boot entries. The themed ISO is
+uploaded to GoFile. You can also generate one locally on a Fedora host, see the
 [BlueBuild ISO docs](https://blue-build.org/how-to/generate-iso/).
 
 ## First boot

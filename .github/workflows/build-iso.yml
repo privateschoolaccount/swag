@@ -37,11 +37,43 @@ jobs:
         env:
           IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/bazzite-android-console:latest
         run: |
-          mkdir -p ./iso-output
+          mkdir -p ./iso-raw ./iso-output
           sudo -E bluebuild generate-iso \
             --iso-name bazzite-android-console.iso \
-            --output-dir ./iso-output \
+            --output-dir ./iso-raw \
             image "$IMAGE_NAME"
+          ls -lh ./iso-raw
+
+      - name: Theme Anaconda installer (MUI 3)
+        run: |
+          chmod +x ./installer-theme/build-updates.sh
+          # Fedora 45's lorax builds the EFI boot image with mtools, so the
+          # container needs no loop devices or extra privileges.
+          sudo podman run --rm \
+            --volume "$PWD:/work" \
+            --workdir /work \
+            quay.io/fedora/fedora:45 \
+            bash -euo pipefail -c '
+              dnf install -y --setopt=install_weak_deps=False \
+                lorax xorriso isomd5sum mtools dosfstools parted cpio gzip
+              ./installer-theme/build-updates.sh /work/iso-output/updates.img
+              mkksiso \
+                --updates /work/iso-output/updates.img \
+                /work/iso-raw/bazzite-android-console.iso \
+                /work/iso-output/bazzite-android-console.iso
+              osirrox -indev /work/iso-output/bazzite-android-console.iso \
+                -extract /updates.img /tmp/updates-check.img \
+                -extract /EFI/BOOT/grub.cfg /tmp/grub-efi.cfg \
+                -extract /boot/grub2/grub.cfg /tmp/grub-bios.cfg \
+                -rollback_end
+              grep -q "inst.updates=hd:LABEL=.*:/updates.img" /tmp/grub-efi.cfg
+              grep -q "inst.updates=hd:LABEL=.*:/updates.img" /tmp/grub-bios.cfg
+              gzip -dc /tmp/updates-check.img | cpio -it > /tmp/updates-list.txt
+              grep -q "usr/share/anaconda/anaconda-gtk.css" /tmp/updates-list.txt
+              grep -q "usr/share/anaconda/pixmaps/mui3-logo.svg" /tmp/updates-list.txt
+            '
+          rm -f ./iso-output/updates.img
+          sudo rm -rf ./iso-raw
           ls -lh ./iso-output
 
       - name: Upload ISO to GoFile & print link

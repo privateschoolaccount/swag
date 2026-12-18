@@ -1,0 +1,989 @@
+/* MUI 3 theme for the Anaconda GTK installer.
+ *
+ * Delivered through an Anaconda updates image (updates.img) that replaces
+ * /usr/share/anaconda/anaconda-gtk.css in the live install environment.
+ * Styled after Amiga Magic User Interface 3.x: gray beveled 3D widgets,
+ * square corners, black text and blue gradient title bars.
+ */
+
+@define-color mui_bg         #aaaaaa;
+@define-color mui_bg_light   #cfcfcf;
+@define-color mui_bg_dark    #8a8a8a;
+@define-color mui_hi         #ffffff;
+@define-color mui_sh         #3c3c3c;
+@define-color mui_fg         #000000;
+@define-color mui_disabled   #5a5a5a;
+@define-color mui_blue       #24529c;
+@define-color mui_blue_lt    #85b5f0;
+@define-color mui_blue_mid   #4a82d0;
+@define-color mui_blue_dk    #0d2a5c;
+@define-color mui_select     #1b4a94;
+@define-color mui_title_top  #85b5f0;
+@define-color mui_title_mid  #4a82d0;
+@define-color mui_title_bot  #24529c;
+
+/* Upstream Anaconda level-bar colors, kept so the thresholds stay meaningful. */
+@define-color anaconda_level_bar_low     red;
+@define-color anaconda_level_bar_medium  orange;
+@define-color anaconda_level_bar_high    green;
+
+levelbar trough {
+    background-color: #ffffff;
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    padding: 1px;
+}
+
+levelbar block {
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 8px;
+}
+
+levelbar.discrete trough block.filled.low {
+    border-color: darker(@anaconda_level_bar_low);
+    background-color: @anaconda_level_bar_low;
+}
+
+levelbar.discrete trough block.filled.medium {
+    border-color: darker(@anaconda_level_bar_medium);
+    background-color: @anaconda_level_bar_medium;
+}
+
+levelbar.discrete trough block.filled.full,
+levelbar.discrete trough block.filled.high {
+    border-color: darker(@anaconda_level_bar_high);
+    background-color: @anaconda_level_bar_high;
+}
+
+/* ---------------------------------------------------------------------------
+ * Base surfaces
+ * ------------------------------------------------------------------------- */
+
+* {
+    border-radius: 0;
+    -gtk-outline-radius: 0;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+
+window,
+window.background,
+window.dialog,
+window.dialog.background,
+window.messagedialog,
+window.messagedialog.background,
+dialog,
+dialog.background,
+messagedialog,
+messagedialog.background,
+AnacondaBaseWindow,
+AnacondaBaseWindow.background,
+AnacondaBaseStandalone,
+AnacondaStandaloneWindow,
+AnacondaHubWindow,
+AnacondaSpokeWindow,
+AnacondaBaseWindow .background {
+    background-color: @mui_bg;
+    background-image: none;
+    color: @mui_fg;
+}
+
+/* The standalone sidebar (drawn by AnacondaBaseStandalone) and the product
+ * logo painted on top of it. */
+.logo-sidebar {
+    background-color: @mui_blue_mid;
+    background-image: linear-gradient(to bottom, @mui_title_top 0%, @mui_blue_mid 45%, @mui_blue 100%);
+}
+
+.logo {
+    background-color: transparent;
+    background-image: none;
+}
+
+.product-logo {
+    background-color: transparent;
+    background-image: url("file:///usr/share/anaconda/pixmaps/mui3-logo.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 78% auto;
+}
+
+/* ---------------------------------------------------------------------------
+ * Navigation / title bars
+ * ------------------------------------------------------------------------- */
+
+#nav-box {
+    background-color: @mui_title_mid;
+    background-image: linear-gradient(to bottom, @mui_title_top 0%, @mui_title_mid 45%, @mui_title_bot 100%);
+    border-bottom: 2px solid @mui_blue_dk;
+    color: #ffffff;
+}
+
+#nav-box #anaconda-name-label {
+    color: #ffffff;
+    font-weight: bold;
+    text-shadow: 1px 1px @mui_blue_dk;
+}
+
+#nav-box #anaconda-distro-label {
+    color: #ffffff;
+    text-shadow: 1px 1px @mui_blue_dk;
+}
+
+#nav-box #anaconda-beta-label {
+    color: #ffe45c;
+    font-weight: bold;
+    text-shadow: 1px 1px @mui_blue_dk;
+}
+
+AnacondaLayoutIndicator {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #bdbdbd 0%, #9c9c9c 100%);
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    color: @mui_fg;
+}
+
+AnacondaLayoutIndicator #anaconda-layout-label {
+    color: @mui_fg;
+    font-weight: bold;
+}
+
+/* ---------------------------------------------------------------------------
+ * Toolbars and separators
+ * ------------------------------------------------------------------------- */
+
+toolbar {
+    background-color: @mui_bg;
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 3px;
+}
+
+toolbutton > button {
+    padding: 3px 6px;
+}
+
+separator {
+    background-color: #808080;
+    background-image: none;
+    border-color: #808080;
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+
+button {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #dedede 0%, #bcbcbc 50%, #a4a4a4 100%);
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    padding: 4px 12px;
+    min-height: 0;
+    min-width: 0;
+    outline-color: @mui_fg;
+    outline-style: dotted;
+    outline-width: 1px;
+    outline-offset: -4px;
+}
+
+button label {
+    color: inherit;
+}
+
+button:hover {
+    background-image: linear-gradient(to bottom, #f2f7ff 0%, #cfe0f8 50%, #b3cdf0 100%);
+}
+
+button:active,
+button:checked {
+    background-image: linear-gradient(to bottom, #9ab8e4 0%, #b8d0f0 100%);
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    color: @mui_fg;
+}
+
+button:disabled {
+    background-image: linear-gradient(to bottom, #c0c0c0 0%, #adadad 100%);
+    color: @mui_disabled;
+    border-color: #e0e0e0 #6a6a6a #6a6a6a #e0e0e0;
+}
+
+button:disabled label {
+    color: @mui_disabled;
+}
+
+button.suggested-action {
+    background-color: @mui_blue;
+    background-image: linear-gradient(to bottom, #9cc5f5 0%, @mui_blue_mid 45%, @mui_blue 100%);
+    color: #ffffff;
+    border-color: #d5e7ff @mui_blue_dk @mui_blue_dk #d5e7ff;
+}
+
+button.suggested-action:hover {
+    background-image: linear-gradient(to bottom, #b8d6fa 0%, #5d93dc 45%, #2f63ad 100%);
+}
+
+button.suggested-action:active {
+    background-image: linear-gradient(to bottom, @mui_blue 0%, @mui_blue_mid 100%);
+    border-color: @mui_blue_dk #d5e7ff #d5e7ff @mui_blue_dk;
+}
+
+button.suggested-action label {
+    color: #ffffff;
+}
+
+button.suggested-action:disabled {
+    background-image: linear-gradient(to bottom, #9aa7b8 0%, #6e7f96 100%);
+    color: #d8d8d8;
+    border-color: #c8d0da #3e4856 #3e4856 #c8d0da;
+}
+
+button.suggested-action:disabled label {
+    color: #d8d8d8;
+}
+
+button.destructive-action {
+    background-image: linear-gradient(to bottom, #f0a8a0 0%, #b04040 100%);
+    color: #ffffff;
+    border-color: #ffd5d0 #5c1010 #5c1010 #ffd5d0;
+}
+
+button.destructive-action label {
+    color: #ffffff;
+}
+
+button.destructive-action:hover {
+    background-image: linear-gradient(to bottom, #f8c0b8 0%, #c85050 100%);
+}
+
+button.destructive-action:active {
+    background-image: linear-gradient(to bottom, #8a2020 0%, #c04a40 100%);
+    border-color: #5c1010 #ffd5d0 #ffd5d0 #5c1010;
+}
+
+button.destructive-action:disabled {
+    background-image: linear-gradient(to bottom, #c0a0a0 0%, #a87878 100%);
+    color: #e0d0d0;
+    border-color: #e6caca #6a4040 #6a4040 #e6caca;
+}
+
+button.destructive-action:disabled label {
+    color: #e0d0d0;
+}
+
+/* Small buttons embedded in spin buttons, combo boxes, scrollbars and
+ * treeview headers must not get the large push-button padding. */
+spinbutton button,
+combobox button,
+scrollbar button {
+    padding: 0 4px;
+    min-width: 16px;
+    min-height: 16px;
+}
+
+treeview.view header button {
+    padding: 3px 8px;
+    min-height: 0;
+}
+
+notebook tab button {
+    padding: 0;
+    min-width: 16px;
+    min-height: 16px;
+    border-width: 1px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Entries, text views, spin buttons and combo boxes
+ * ------------------------------------------------------------------------- */
+
+/* Adwaita styles the outer spinbutton as an entry and makes the inner entry
+ * transparent; keep the frame on the inner entry instead so the beveled entry
+ * and the +/- buttons do not get nested borders. */
+spinbutton {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    color: @mui_fg;
+    padding: 0;
+    min-height: 0;
+}
+
+entry,
+spinbutton entry,
+combobox entry {
+    background-color: #ffffff;
+    background-image: none;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 3px 5px;
+    min-height: 0;
+}
+
+entry:focus,
+spinbutton entry:focus,
+combobox entry:focus {
+    background-color: #f2f7ff;
+    border-color: @mui_blue @mui_blue_lt @mui_blue_lt @mui_blue;
+}
+
+entry:disabled,
+spinbutton entry:disabled,
+combobox entry:disabled {
+    background-color: #b8b8b8;
+    color: @mui_disabled;
+    border-color: #7a7a7a #e0e0e0 #e0e0e0 #7a7a7a;
+}
+
+entry selection,
+textview selection,
+label selection {
+    background-color: @mui_select;
+    color: #ffffff;
+}
+
+textview text {
+    background-color: #ffffff;
+    color: @mui_fg;
+}
+
+textview border {
+    background-color: @mui_bg;
+}
+
+combobox button {
+    padding: 3px 8px;
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #dedede 0%, #bcbcbc 50%, #a4a4a4 100%);
+    color: @mui_fg;
+}
+
+combobox button:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 100%);
+}
+
+combobox button:active {
+    background-image: linear-gradient(to bottom, #9ab8e4 0%, #b8d0f0 100%);
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+combobox arrow {
+    color: @mui_fg;
+    min-width: 14px;
+    min-height: 14px;
+}
+
+spinbutton button {
+    border-width: 1px;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+}
+
+spinbutton button:active {
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+/* ---------------------------------------------------------------------------
+ * Check boxes, radio buttons, switches and scales
+ * ------------------------------------------------------------------------- */
+
+checkbutton check,
+radiobutton radio {
+    background-color: #ffffff;
+    background-image: none;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 16px;
+    min-height: 16px;
+}
+
+checkbutton check:hover,
+radiobutton radio:hover,
+checkbutton check:checked,
+radiobutton radio:checked {
+    background-color: #cfe0f8;
+    color: @mui_blue_dk;
+}
+
+checkbutton check:disabled,
+radiobutton radio:disabled {
+    background-color: #b4b4b4;
+    color: @mui_disabled;
+    border-color: #7a7a7a #d8d8d8 #d8d8d8 #7a7a7a;
+}
+
+switch {
+    background-color: #8a8a8a;
+    background-image: none;
+    color: transparent;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+switch:checked {
+    background-color: @mui_blue;
+    background-image: linear-gradient(to bottom, @mui_blue_mid, @mui_blue);
+}
+
+switch:disabled {
+    background-color: #b4b4b4;
+    border-color: #e0e0e0 #6a6a6a #6a6a6a #e0e0e0;
+}
+
+switch slider {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #f0f0f0 0%, #b0b0b0 100%);
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 18px;
+    min-height: 18px;
+    margin: 0;
+}
+
+switch:disabled slider {
+    background-image: linear-gradient(to bottom, #d0d0d0 0%, #a0a0a0 100%);
+    border-color: #e0e0e0 #6a6a6a #6a6a6a #e0e0e0;
+}
+
+scale trough {
+    background-color: #8f8f8f;
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+}
+
+scale highlight {
+    background-color: @mui_blue_mid;
+    border-radius: 0;
+}
+
+scale slider {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #dedede, #a4a4a4);
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+scale:disabled trough {
+    background-color: #b4b4b4;
+    border-color: #e0e0e0 #6a6a6a #6a6a6a #e0e0e0;
+}
+
+scale:disabled highlight {
+    background-color: #a0a0a0;
+}
+
+scale:disabled slider {
+    background-image: linear-gradient(to bottom, #d0d0d0, #a0a0a0);
+    border-color: #e0e0e0 #6a6a6a #6a6a6a #e0e0e0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Notebooks, tree views and lists
+ * ------------------------------------------------------------------------- */
+
+notebook {
+    background-color: @mui_bg;
+    background-image: none;
+}
+
+notebook > header {
+    background-color: @mui_bg;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+notebook > stack {
+    background-color: @mui_bg;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+notebook tab {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #dedede 0%, #bcbcbc 50%, #a4a4a4 100%);
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 4px 12px;
+    min-height: 0;
+    outline-color: @mui_fg;
+}
+
+notebook tab:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 100%);
+}
+
+notebook tab:checked {
+    background-image: linear-gradient(to bottom, @mui_title_top 0%, @mui_title_bot 100%);
+    color: #ffffff;
+    border-color: @mui_blue_dk @mui_blue_lt @mui_blue_lt @mui_blue_dk;
+}
+
+notebook tab:checked label {
+    color: #ffffff;
+}
+
+notebook tab:disabled {
+    background-color: #b4b4b4;
+    background-image: none;
+    color: @mui_disabled;
+}
+
+treeview.view {
+    background-color: #ffffff;
+    color: @mui_fg;
+}
+
+treeview.view:hover {
+    background-color: #eaf2ff;
+}
+
+treeview.view:selected {
+    background-color: @mui_select;
+    color: #ffffff;
+}
+
+treeview.view:disabled {
+    color: @mui_disabled;
+}
+
+treeview.view header button {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #dedede 0%, #bcbcbc 50%, #a4a4a4 100%);
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+treeview.view header button:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 100%);
+}
+
+treeview.view header button:active {
+    background-image: linear-gradient(to bottom, #9ab8e4 0%, #b8d0f0 100%);
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+treeview.view separator {
+    color: #9a9a9a;
+}
+
+/* Keep Anaconda's workaround for multi-column tree views with row separators. */
+treeview.solid-separator {
+    -GtkTreeView-horizontal-separator: 0;
+}
+
+list,
+list row {
+    background-color: #ffffff;
+    color: @mui_fg;
+}
+
+list row:hover {
+    background-color: #eaf2ff;
+}
+
+list row:selected {
+    background-color: @mui_select;
+    color: #ffffff;
+}
+
+scrolledwindow.frame {
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+}
+
+scrolledwindow undershoot,
+scrolledwindow junction {
+    background-color: @mui_bg;
+    background-image: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Scrollbars
+ * ------------------------------------------------------------------------- */
+
+scrollbar {
+    background-color: @mui_bg;
+    background-image: none;
+    border: none;
+}
+
+scrollbar trough {
+    background-color: #9a9a9a;
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+}
+
+scrollbar slider {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #dedede 0%, #a4a4a4 100%);
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 12px;
+    min-height: 12px;
+}
+
+scrollbar slider:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 100%);
+}
+
+scrollbar button {
+    border-width: 1px;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    min-width: 12px;
+    min-height: 12px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Menus, popovers and tooltips
+ * ------------------------------------------------------------------------- */
+
+menu {
+    background-color: @mui_bg;
+    background-image: none;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+menu menuitem {
+    background-color: transparent;
+    color: @mui_fg;
+    border: none;
+    padding: 4px 10px;
+}
+
+menu menuitem:hover {
+    background-color: @mui_select;
+    color: #ffffff;
+}
+
+menu menuitem:disabled {
+    color: @mui_disabled;
+}
+
+menu menuitem accelerator {
+    color: inherit;
+}
+
+popover,
+popover.background {
+    background-color: @mui_bg;
+    background-image: none;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+popover list,
+popover list row {
+    background-color: #ffffff;
+    color: @mui_fg;
+}
+
+popover list row:hover {
+    background-color: #eaf2ff;
+}
+
+popover list row:selected {
+    background-color: @mui_select;
+    color: #ffffff;
+}
+
+tooltip,
+tooltip.background {
+    background-color: #ffffd8;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+tooltip decoration {
+    background-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ * Progress bars, spinners and info bars
+ * ------------------------------------------------------------------------- */
+
+progressbar {
+    color: @mui_fg;
+}
+
+progressbar trough {
+    background-color: #8f8f8f;
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    padding: 0;
+    min-height: 14px;
+}
+
+progressbar progress {
+    background-color: @mui_blue_mid;
+    background-image: linear-gradient(to bottom, @mui_title_top 0%, @mui_title_mid 45%, @mui_title_bot 100%);
+    border: none;
+    border-radius: 0;
+    min-height: 14px;
+}
+
+spinner {
+    color: @mui_blue;
+    animation-timing-function: steps(24);
+}
+
+infobar box {
+    background-image: none;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+    border-radius: 0;
+    text-shadow: none;
+}
+
+infobar.info box {
+    background-color: #fff6b8;
+}
+
+infobar.info label {
+    color: @mui_fg;
+}
+
+infobar.warning box {
+    background-color: #ffcc80;
+}
+
+infobar.warning label {
+    color: @mui_fg;
+}
+
+infobar.question box {
+    background-color: #bcd6f5;
+}
+
+infobar.question label {
+    color: @mui_fg;
+}
+
+infobar.error box {
+    background-color: #f2a19b;
+}
+
+infobar.error label {
+    color: @mui_fg;
+}
+
+/* ---------------------------------------------------------------------------
+ * Anaconda widgets: spokes, disks, mount points
+ * ------------------------------------------------------------------------- */
+
+AnacondaSpokeSelector {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #cfcfcf 0%, #aaaaaa 50%, #969696 100%);
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 6px 8px;
+    outline-color: @mui_fg;
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-offset: -4px;
+}
+
+AnacondaSpokeSelector:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 55%, #8fb4e8 100%);
+}
+
+AnacondaSpokeSelector:active {
+    background-image: linear-gradient(to bottom, #8fb4e8 0%, #b9d4f7 100%);
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+AnacondaSpokeSelector:disabled {
+    background-image: linear-gradient(to bottom, #b8b8b8 0%, #9e9e9e 100%);
+    color: @mui_disabled;
+}
+
+AnacondaSpokeSelector:disabled label {
+    color: @mui_disabled;
+}
+
+/* Incomplete spokes get a warning color from Anaconda's own subtle stylesheet;
+ * keep that readable on the gray panel. */
+AnacondaSpokeSelector #anaconda-spoke-selector-status:indeterminate {
+    color: #b00000;
+}
+
+AnacondaSpokeSelector:disabled #anaconda-spoke-selector-status:indeterminate {
+    color: @mui_disabled;
+}
+
+AnacondaDiskOverview {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #c6c6c6 0%, #aaaaaa 55%, #999999 100%);
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 4px;
+    outline-color: @mui_fg;
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-offset: -4px;
+}
+
+AnacondaDiskOverview:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 60%, #8fb4e8 100%);
+}
+
+AnacondaDiskOverview:selected {
+    background-color: @mui_select;
+    background-image: linear-gradient(to bottom, #6a9be0 0%, @mui_blue 100%);
+    border-color: @mui_hi @mui_blue_dk @mui_blue_dk @mui_hi;
+    color: #ffffff;
+}
+
+AnacondaDiskOverview:selected label,
+AnacondaDiskOverview:selected #anaconda-disk-capacity,
+AnacondaDiskOverview:selected #anaconda-disk-description,
+AnacondaDiskOverview:selected #anaconda-disk-name,
+AnacondaDiskOverview:selected #anaconda-disk-free,
+AnacondaDiskOverview:selected #anaconda-disk-separator {
+    color: #ffffff;
+}
+
+AnacondaDiskOverview:disabled {
+    background-image: linear-gradient(to bottom, #b8b8b8 0%, #9e9e9e 100%);
+    color: @mui_disabled;
+}
+
+AnacondaMountpointSelector {
+    background-color: @mui_bg;
+    background-image: linear-gradient(to bottom, #c6c6c6 0%, #aaaaaa 55%, #999999 100%);
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_hi @mui_sh @mui_sh @mui_hi;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 2px 4px;
+    outline-color: @mui_fg;
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-offset: -4px;
+}
+
+AnacondaMountpointSelector:hover {
+    background-image: linear-gradient(to bottom, #eef5ff 0%, #b9d4f7 60%, #8fb4e8 100%);
+}
+
+AnacondaMountpointSelector:selected {
+    background-color: @mui_select;
+    background-image: linear-gradient(to bottom, #6a9be0 0%, @mui_blue 100%);
+    border-color: @mui_hi @mui_blue_dk @mui_blue_dk @mui_hi;
+    color: #ffffff;
+}
+
+AnacondaMountpointSelector:selected label,
+AnacondaMountpointSelector:selected #anaconda-mountpoint-label,
+AnacondaMountpointSelector:selected #anaconda-mountpoint-name-label,
+AnacondaMountpointSelector:selected #anaconda-mountpoint-size-label {
+    color: #ffffff;
+}
+
+AnacondaMountpointSelector:disabled {
+    background-image: linear-gradient(to bottom, #b8b8b8 0%, #9e9e9e 100%);
+    color: @mui_disabled;
+}
+
+/* ---------------------------------------------------------------------------
+ * Misc
+ * ------------------------------------------------------------------------- */
+
+calendar {
+    background-color: #ffffff;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+calendar:selected {
+    background-color: @mui_select;
+    color: #ffffff;
+}
+
+*:link {
+    color: #0b3f8f;
+}
+
+label:disabled {
+    color: @mui_disabled;
+}
+
+.subscriptions_listbox {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    border-image: none;
+}
+
+#subscriptions_listbox_row {
+    background-color: #ffffff;
+    color: @mui_fg;
+    border: 2px solid;
+    border-color: @mui_sh @mui_hi @mui_hi @mui_sh;
+}
+
+#subscriptions_listbox_row_spacer {
+    background-color: transparent;
+    border-color: transparent;
+}

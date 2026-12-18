@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="title" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#85b5f0"/>
+      <stop offset="0.45" stop-color="#4a82d0"/>
+      <stop offset="1" stop-color="#24529c"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8c8c8"/>
+      <stop offset="0.55" stop-color="#aaaaaa"/>
+      <stop offset="1" stop-color="#969696"/>
+    </linearGradient>
+  </defs>
+
+  <!-- raised outer panel -->
+  <rect x="4" y="4" width="232" height="232" fill="#3c3c3c"/>
+  <rect x="6" y="6" width="228" height="228" fill="url(#panel)"/>
+  <path d="M 6 228 L 6 6 L 228 6" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M 234 12 L 234 234 L 12 234" fill="none" stroke="#3c3c3c" stroke-width="4"/>
+
+  <!-- MUI 3 title bar -->
+  <rect x="18" y="18" width="204" height="36" fill="url(#title)" stroke="#0d2a5c" stroke-width="2"/>
+  <text x="120" y="44" text-anchor="middle"
+        font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="24" font-weight="bold"
+        fill="#ffffff" letter-spacing="2">MUI 3</text>
+
+  <!-- sunken screen -->
+  <rect x="24" y="72" width="192" height="132" fill="#0d2a5c"/>
+  <path d="M 24 204 L 24 72 L 216 72" fill="none" stroke="#3c3c3c" stroke-width="4"/>
+  <path d="M 216 72 L 216 204 L 24 204" fill="none" stroke="#ffffff" stroke-width="4"/>
+
+  <!-- Android console logo panel -->
+  <rect x="42" y="92" width="156" height="92" fill="#163f86" stroke="#0a224a" stroke-width="2"/>
+  <path d="M 42 182 L 42 92 L 198 92" fill="none" stroke="#4a82d0" stroke-width="2"/>
+  <path d="M 198 92 L 198 184 L 42 184" fill="none" stroke="#0a224a" stroke-width="2"/>
+  <text x="120" y="131" text-anchor="middle"
+        font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="27" font-weight="bold"
+        fill="#ffffff">ANDROID</text>
+  <text x="120" y="163" text-anchor="middle"
+        font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="20" font-weight="bold"
+        fill="#b5d2fa" letter-spacing="3">CONSOLE</text>
+</svg>
