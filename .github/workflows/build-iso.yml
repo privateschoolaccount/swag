@@ -50,9 +50,9 @@ jobs:
       - name: Theme Anaconda installer (MUI 3)
         run: |
           chmod +x ./installer-theme/build-updates.sh
-          # Fedora 45's lorax builds the EFI boot image with mtools, so the
-          # container needs no loop devices or extra privileges.
-          sudo podman run --rm \
+          # lorax's mkefiboot rebuilds the UEFI FAT image with losetup/mount,
+          # so the container needs access to loop devices and mount.
+          sudo podman run --rm --privileged \
             --volume "$PWD:/work" \
             --workdir /work \
             quay.io/fedora/fedora:45 \
