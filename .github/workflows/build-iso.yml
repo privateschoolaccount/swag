@@ -22,7 +22,7 @@ jobs:
           df -h
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The CLI is distributed through its installer image, which needs a
       # container runtime (docker is preinstalled on the runner).
